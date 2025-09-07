@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-4xl font-bold mb-1">Dashboard</h1>
+<p class="opacity-70 mb-6">Welcome back! Here's an overview of your bridges.</p>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <div class="card p-6">
+    <div class="opacity-60">Total Bridges</div>
+    <div class="text-4xl font-bold mt-2">{{ totals.total }}</div>
+  </div>
+  <div class="card p-6">
+    <div class="opacity-60">Active Bridges</div>
+    <div class="text-4xl font-bold mt-2">{{ totals.active }}</div>
+  </div>
+  <div class="card p-6">
+    <div class="opacity-60">Messages Forwarded (24h)</div>
+    <div class="text-4xl font-bold mt-2">{{ totals.last24 }}</div>
+  </div>
+</div>
+
+<div class="flex items-center justify-between mb-3">
+  <h2 class="text-2xl font-semibold">Your Bridges</h2>
+  <a href="/Create" class="btn">Create New Bridge</a>
+</div>
+
+<div class="card p-6">
+  {% if not bridges %}
+    <div class="text-center py-16 opacity-75">No bridges yet<br/><a class="btn inline-block mt-6" href="/Create">Create Bridge</a></div>
+  {% else %}
+    <div class="grid gap-3">
+      {% for b in bridges %}
+      <div class="flex items-center justify-between bg-[#0f1322] p-4 rounded-xl">
+        <div>
+          <div class="font-semibold">{{ b.name }}</div>
+          <div class="text-xs opacity-60">TG {{ b.telegram_chat_id }} ⇄ DC {{ b.discord_channel_id }}</div>
+        </div>
+        <div class="flex gap-2">
+          <form method="post" action="/toggle/{{ b.id }}">
+            <button class="px-3 py-2 rounded {{ 'bg-green-700' if b.active else 'bg-gray-600' }}">{{ 'Active' if b.active else 'Paused' }}</button>
+          </form>
+          <form method="post" action="/delete/{{ b.id }}" onsubmit="return confirm('Delete bridge?')">
+            <button class="px-3 py-2 rounded bg-red-700">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

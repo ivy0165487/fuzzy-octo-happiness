@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-4xl font-bold mb-2">Billing & Plans</h1>
+<p class="opacity-70 mb-6">Manage your subscription and billing details.</p>
+
+<div class="grid md:grid-cols-2 gap-6 max-w-5xl">
+  <div class="card p-6">
+    <div class="text-xl font-semibold mb-2">Free</div>
+    <div class="text-5xl font-extrabold">Free</div>
+    <ul class="mt-4 space-y-2 opacity-80 text-sm">
+      <li>✓ 1 Active Bridge</li>
+      <li>✓ 100 messages/day</li>
+      <li>✓ Community Support</li>
+    </ul>
+    <button class="btn mt-6" onclick="upgrade('free')">Current Plan</button>
+  </div>
+  <div class="card p-6">
+    <div class="text-xl font-semibold mb-2">Premium</div>
+    <div class="flex items-end gap-2"><div class="text-5xl font-extrabold">$10</div><div class="opacity-70 mb-2">/month</div></div>
+    <ul class="mt-4 space-y-2 opacity-80 text-sm">
+      <li>✓ Unlimited Bridges</li>
+      <li>✓ Unlimited Messages</li>
+      <li>✓ Priority Support</li>
+      <li>✓ Advanced Logging</li>
+    </ul>
+    <button class="btn mt-6" onclick="upgrade('premium')">Upgrade ⟶</button>
+  </div>
+</div>
+
+<div id="payment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-gray-800 p-8 rounded-lg max-w-md w-full mx-4">
+    <h3 class="text-xl font-bold mb-4">Upgrade to Premium</h3>
+    <div id="payment-instructions" class="mb-6">
+      <p class="mb-4">Please send <strong class="text-green-400">$10</strong> to:</p>
+      <div class="bg-gray-900 p-4 rounded mb-4">
+        <p class="text-lg font-mono">olehty4@gmail.com</p>
+        <p class="text-sm text-gray-400">Google Pay</p>
+      </div>
+      <p class="mb-2">Include this payment reference in the note:</p>
+      <div class="bg-gray-900 p-2 rounded font-mono text-center" id="payment-ref"></div>
+      <p class="text-sm text-gray-400 mt-4">Your account will be upgraded within 24 hours after payment confirmation.</p>
+    </div>
+    <div class="flex gap-4">
+      <button onclick="closeModal()" class="flex-1 bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded">Close</button>
+      <button onclick="checkPaymentStatus()" class="flex-1 btn">Check Status</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPaymentId = null;
+
+async function upgrade(plan){
+  if(plan === 'free') return;
+  
+  try {
+    const r = await postJSON('/billing/checkout', { plan, email: 'user@example.com' });
+    if(r.payment_id) {
+      currentPaymentId = r.payment_id;
+      document.getElementById('payment-ref').textContent = r.payment_reference;
+      document.getElementById('payment-modal').classList.remove('hidden');
+    } else {
+      alert(r.message || 'Error processing request');
+    }
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+function closeModal() {
+  document.getElementById('payment-modal').classList.add('hidden');
+}
+
+async function checkPaymentStatus() {
+  if(!currentPaymentId) return;
+  
+  try {
+    const r = await fetch(`/billing/payment-status/${currentPaymentId}`);
+    const data = await r.json();
+    
+    if(data.status === 'completed') {
+      alert('Payment confirmed! Your account has been upgraded to Premium.');
+      location.reload();
+    } else {
+      alert('Payment is still pending. Please check back later or contact support.');
+    }
+  } catch(e) {
+    alert('Error checking payment status: ' + e.message);
+  }
+}
+</script>
+{% endblock %}

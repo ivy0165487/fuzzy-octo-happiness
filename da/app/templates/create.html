@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/" class="opacity-70">← Back to Dashboard</a>
+<h1 class="text-3xl font-bold mt-2 mb-6">Create a New Bridge</h1>
+
+<form method="post" action="/Create" class="card p-6 max-w-3xl">
+  <label class="block mb-4">
+    <div class="mb-2">Bridge Name</div>
+    <input name="name" placeholder="e.g., My Project Sync" required />
+  </label>
+  <label class="block mb-4">
+    <div class="mb-2">Telegram Chat ID</div>
+    <input name="telegram_chat_id" placeholder="Enter Telegram Chat ID" required />
+    <div class="text-xs opacity-60 mt-1">Find this by adding a bot like @userinfobot to your group.</div>
+  </label>
+  <label class="block mb-6">
+    <div class="mb-2">Discord Channel ID</div>
+    <input name="discord_channel_id" placeholder="Enter Discord Channel ID" required />
+    <div class="text-xs opacity-60 mt-1">In Discord, right-click the channel and select 'Copy Channel ID'. (Enable Developer Mode first)</div>
+  </label>
+  <button class="btn" type="submit">Create Bridge ↪</button>
+</form>
+{% endblock %}

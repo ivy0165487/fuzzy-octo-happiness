@@ -1,0 +1,15 @@
+
+[Unit]
+Description=BridgeBot (Discord <-> Telegram)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/bridgebot
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=/opt/bridgebot/.venv/bin/python -m app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
